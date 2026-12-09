@@ -13,6 +13,7 @@
 //    0     _sys_ftruncate(fd, len)
 //    size  _fstat_size(fd)
 //    0     _sys_unlink(path)
+//    0     _sys_getcwd(buf, size)             D5: getcwd(3)
 //    0     _fcntl_lock(fd, type, start, len)  F_SETLK, SEEK_SET; busy = -EAGAIN
 //    us    _now_us()                          UTC microseconds (gettimeofday)
 //
@@ -93,6 +94,21 @@ WRAP _sys_pwrite,    _pwrite,    0
 WRAP _sys_fsync,     _fsync,     1
 WRAP _sys_ftruncate, _ftruncate, 1
 WRAP _sys_unlink,    _unlink,    1
+
+// int _sys_getcwd(buf, size) — D5: getcwd(3) returns buf or NULL; 0 or -errno
+FN _sys_getcwd
+    stp x29, x30, [sp, #-16]!
+    mov x29, sp
+    bl _getcwd
+    cbz x0, 1f
+    mov x0, #0
+    ldp x29, x30, [sp], #16
+    ret
+1:  bl ___error
+    ldrsw x0, [x0]
+    neg x0, x0
+    ldp x29, x30, [sp], #16
+    ret
 
 WRAP _sys_munmap,    _munmap,    1
 WRAP _sys_madvise,   _madvise,   1
