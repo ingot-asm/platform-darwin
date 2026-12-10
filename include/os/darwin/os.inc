@@ -18,6 +18,15 @@
     .section __DATA,__const
 .endm
 
+// Registries (MODULES.md "Extension points"): one data section per registry,
+// __DATA,__ig_<name> (section names are at most 16 characters), filled by any
+// object file; the linker gives its bounds as section$start$/section$end$
+// symbols (REG_BOUNDS in arch.inc). Entries are .quad records (registry.inc).
+.macro REGISTRY_SECTION name
+    .section __DATA,__ig_\name
+    .p2align 3
+.endm
+
 // Zero-filled storage; does not change the current section.
 .macro BSS name, size, align
     .zerofill __DATA,__bss,\name,\size,\align
