@@ -1,0 +1,19 @@
+# ingot/platform-darwin — draft manifest (P1-0; PACKAGES.md "The manifest"). Read by
+# tools/modules.sh and tools/deps.sh while every package still lives in the
+# framework repository.
+name         = "ingot/platform-darwin"
+version      = "0.1.0"
+description  = "The macOS platform layer: libSystem calls, process start, threads (arm64)."
+license      = "MIT"
+abi          = 1
+targets      = ["darwin-arm64"]
+provides     = "ingot/platform"
+capabilities = ["platform"]   # libSystem calls
+
+# The program starts here and calls _foundation_kernel_main (ingot/foundation), the
+# kernel's main: the one upward call, allowed by name in tools/deps.sh.
+[require]
+
+[build]
+sources = ["src"]
+headers = ["include"]   # include/arch/<arch>/ too, when present
