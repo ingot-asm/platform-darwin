@@ -8,8 +8,14 @@
 .macro SECTION_TEXT
     .text
 .endm
+// Read-only text and tables, as Linux's plain .rodata.str: NOT __cstring.
+// A cstring_literals section is a pool the linker splits at every NUL,
+// deduplicates and reorders, so a table in it (.ascii without a NUL, bytes with
+// NULs inside, a label partway into a string: printf's `adigits` / `aprefix`)
+// no longer sits where its label says. Seen on a Mac (2026-12-10: %#x printed
+// digits after "0x"); lld keeps them in place, so only a Mac shows it.
 .macro SECTION_CSTRING
-    .section __TEXT,__cstring,cstring_literals
+    .section __TEXT,__const
 .endm
 .macro SECTION_DATA
     .section __DATA,__data
